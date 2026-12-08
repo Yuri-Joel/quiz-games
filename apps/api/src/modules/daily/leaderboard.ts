@@ -1,4 +1,4 @@
-import type { LeaderboardEntry } from "@kamba/shared";
+import { maskEmail, type LeaderboardEntry } from "@kamba/shared";
 import type { FastifyInstance } from "fastify";
 import { dayToDate } from "../../lib/dates";
 
@@ -60,14 +60,13 @@ export async function topPlayers(
 
   const users = await app.prisma.user.findMany({
     where: { id: { in: rows.map((r) => r.userId) } },
-    select: { id: true, username: true, displayName: true, avatarUrl: true },
+    select: { id: true, email: true },
   });
   const byId = new Map(users.map((u) => [u.id, u]));
 
   return rows.flatMap((row, i) => {
     const user = byId.get(row.userId);
     if (!user) return [];
-    const { username, displayName, avatarUrl } = user;
-    return [{ rank: i + 1, username, displayName, avatarUrl, points: row.points }];
+    return [{ rank: i + 1, userId: user.id, handle: maskEmail(user.email), points: row.points }];
   });
 }

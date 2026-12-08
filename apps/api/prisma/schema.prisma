@@ -54,19 +54,17 @@ enum MatchStatus {
   ABANDONED
 }
 
+// Login is e-mail only, with no password, so anyone can start playing in a
+// few seconds. Other players only see the masked e-mail.
 model User {
   id          String   @id @default(cuid())
-  username    String   @unique
-  displayName String
-  email       String?  @unique
-  avatarUrl   String?
+  email       String   @unique
   githubLogin String?  @unique
   province    String?
   schoolId    String?
   school      School?  @relation(fields: [schoolId], references: [id])
   createdAt   DateTime @default(now())
 
-  accounts     Account[]
   sessions     Session[]
   rating       Rating?
   answers      Answer[]
@@ -75,16 +73,6 @@ model User {
   cards        UserCard[]
   friendsFrom  Friendship[]  @relation("FriendshipFrom")
   friendsTo    Friendship[]  @relation("FriendshipTo")
-}
-
-model Account {
-  id                String @id @default(cuid())
-  userId            String
-  user              User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  provider          String
-  providerAccountId String
-
-  @@unique([provider, providerAccountId])
 }
 
 // id is the SHA-256 of the cookie token, so a database leak does not leak
@@ -97,12 +85,6 @@ model Session {
   createdAt DateTime @default(now())
 
   @@index([userId])
-}
-
-model EmailLoginToken {
-  tokenHash String   @id
-  email     String
-  expiresAt DateTime
 }
 
 model School {

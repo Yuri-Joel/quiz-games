@@ -8,10 +8,7 @@ const SESSION_DAYS = 30;
 
 export interface SessionUser {
   id: string;
-  username: string;
-  displayName: string;
-  avatarUrl: string | null;
-  githubLogin: string | null;
+  email: string;
 }
 
 declare module "fastify" {
@@ -19,6 +16,7 @@ declare module "fastify" {
     user: SessionUser | null;
   }
   interface FastifyInstance {
+    userFromToken: (token: string | undefined) => Promise<SessionUser | null>;
     startSession: (reply: FastifyReply, userId: string) => Promise<void>;
     endSession: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }
@@ -39,28 +37,17 @@ export const sessionPlugin = fp(async (app) => {
 
   app.decorateRequest("user", null);
 
-  app.addHook("onRequest", async (request) => {
-    const token = request.cookies[SESSION_COOKIE];
-    if (!token) return;
-
+  app.decorate("userFromToken", async (token: string | undefined) => {
+    if (!token) return null;
     const session = await app.prisma.session.findUnique({
       where: { id: hashToken(token) },
-      select: {
-        expiresAt: true,
-        user: {
-          select: {
-            id: true,
-            username: true,
-            displayName: true,
-            avatarUrl: true,
-            githubLogin: true,
-          },
-        },
-      },
+      select: { expiresAt: true, user: { select: { id: true, email: true } } },
     });
-    if (session && session.expiresAt > new Date()) {
-      request.user = session.user;
-    }
+    return session && session.expiresAt > new Date() ? session.user : null;
+  });
+
+  app.addHook("onRequest", async (request) => {
+    request.user = await app.userFromToken(request.cookies[SESSION_COOKIE]);
   });
 
   app.decorate("startSession", async (reply: FastifyReply, userId: string) => {
