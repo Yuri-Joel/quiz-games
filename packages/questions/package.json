@@ -1,0 +1,26 @@
+{
+  "name": "@kamba/questions",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "preview": "tsx scripts/preview.ts"
+  },
+  "dependencies": {
+    "@kamba/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@kamba/config": "workspace:*",
+    "@types/node": "^24.19.4",
+    "eslint": "^9.39.5",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

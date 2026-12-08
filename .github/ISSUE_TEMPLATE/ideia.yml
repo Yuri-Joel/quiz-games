@@ -1,0 +1,14 @@
+name: Ideia
+description: Proposta de funcionalidade ou de mudança no jogo
+labels: [ideia]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Que problema resolve
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposta
