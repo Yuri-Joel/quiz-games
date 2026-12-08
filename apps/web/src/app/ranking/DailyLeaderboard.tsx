@@ -44,14 +44,10 @@ export function DailyLeaderboard() {
           </thead>
           <tbody>
             {board.entries.map((entry) => (
-              <tr
-                key={entry.username}
-                className={entry.username === user?.username ? styles.me : undefined}
-              >
+              <tr key={entry.userId} className={entry.userId === user?.id ? styles.me : undefined}>
                 <td className={styles.rank}>{entry.rank}</td>
                 <td>
-                  <span className={styles.name}>{entry.displayName}</span>
-                  <span className={styles.username}>{entry.username}</span>
+                  <span className={styles.handle}>{entry.handle}</span>
                 </td>
                 <td className={styles.number}>{entry.points}</td>
               </tr>

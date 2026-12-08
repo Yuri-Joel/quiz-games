@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { messages } from "@/messages/pt-AO";
-import styles from "./daily.module.css";
+import styles from "./countdown.module.css";
 
 interface CountdownProps {
   deadline: number;

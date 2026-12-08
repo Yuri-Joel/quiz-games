@@ -1,29 +1,32 @@
+/* Same palette and type as suezacademy.ao, so the game reads as part of the
+   Suez family. */
 :root {
-  /* 60%: azul Suez */
-  --night: #071a33;
-  --surface: #0e2a4f;
-  /* TODO(brand): replace with the exact hex from the Suez logo. */
-  --suez-blue: #0b4f9c;
+  --ground: #050a14;
+  --surface: #0a1424;
+  --surface-2: #0f1d33;
+  --navy: #0f2a4a;
+  --line: #172540;
+  --line-strong: #2a3d5e;
 
-  /* 30%: neutros */
-  --paper: #f4f1ea;
-  --text-muted: #c9d3e0;
-  --border: #1b2b40;
+  --ink: #e8eef6;
+  --ink-soft: #93a3b8;
+  --ink-faint: #5c6b82;
 
-  /* 10%: acento */
-  --amber: #f2a900;
+  --suez: #4d9bff;
+  --suez-deep: #2f7de8;
+  --on-suez: #04101f;
 
-  --success: #2fa36b;
-  --danger: #d9483b;
-  --pitch: #2e5e3e;
+  --accent: #ffd866;
+  --ok: #7ee7a8;
+  --err: #ff6b5e;
 
-  --syntax-keyword: #8cb8f0;
-  --syntax-string: #f2a900;
-  --syntax-number: #5cc48d;
-  --syntax-comment: #6f819b;
+  --syntax-keyword: #c792ea;
+  --syntax-function: #82aaff;
+  --syntax-string: #7ee7a8;
+  --syntax-number: #ffb86b;
 
   --radius: 4px;
-  --radius-lg: 6px;
+  --radius-md: 6px;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -34,5 +37,6 @@
   --space-7: 48px;
   --space-8: 72px;
 
-  --content-width: 1040px;
+  --gutter: clamp(16px, 5vw, 72px);
+  --content-width: 1120px;
 }

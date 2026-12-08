@@ -4,7 +4,7 @@
 
 .date {
   margin-top: var(--space-2);
-  color: var(--text-muted);
+  color: var(--ink-soft);
 }
 
 .empty {
@@ -12,7 +12,7 @@
 }
 
 .error {
-  color: var(--danger);
+  color: var(--err);
   margin-top: var(--space-4);
 }
 
@@ -27,41 +27,34 @@
   text-align: left;
   font-weight: 400;
   font-size: 13px;
-  color: var(--text-muted);
+  color: var(--ink-soft);
   padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
 }
 
 .table td {
   padding: var(--space-3);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
 }
 
 .table tbody tr:first-child .rank {
-  color: var(--amber);
+  color: var(--accent);
 }
 
 .rank {
   width: 64px;
-  font-family: var(--font-display), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-weight: 700;
   font-size: 18px;
 }
 
-.name {
-  display: block;
-  font-weight: 600;
-}
-
-.username {
-  font-family: var(--font-code), monospace;
-  font-size: 13px;
-  color: var(--text-muted);
+.handle {
+  font-family: var(--font-mono), monospace;
 }
 
 .number {
   text-align: right;
-  font-family: var(--font-code), monospace;
+  font-family: var(--font-mono), monospace;
   font-variant-numeric: tabular-nums;
 }
 

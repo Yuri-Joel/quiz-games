@@ -14,12 +14,12 @@
 }
 
 .muted {
-  color: var(--text-muted);
+  color: var(--ink-soft);
   font-size: 14px;
 }
 
 .error {
-  color: var(--danger);
+  color: var(--err);
 }
 
 .today {
@@ -27,21 +27,21 @@
   gap: var(--space-6);
   margin: 0;
   padding: var(--space-3) 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   width: 100%;
 }
 
 .today dt,
 .stats dt {
   font-size: 13px;
-  color: var(--text-muted);
+  color: var(--ink-soft);
 }
 
 .today dd,
 .stats dd {
   margin: 0;
-  font-family: var(--font-display), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 22px;
   font-weight: 700;
 }
@@ -52,25 +52,12 @@
   max-width: 760px;
 }
 
-.timer,
-.timerUrgent {
-  font-family: var(--font-code), monospace;
-  font-size: 22px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.timerUrgent {
-  color: var(--amber);
-}
-
 .result {
   display: grid;
   gap: var(--space-4);
   width: 100%;
   padding-top: var(--space-5);
-  border-top: 2px solid var(--amber);
+  border-top: 2px solid var(--accent);
 }
 
 .resultTitle {
@@ -89,7 +76,7 @@
   padding: var(--space-4);
   background: var(--surface);
   border-radius: var(--radius);
-  font-family: var(--font-code), monospace;
+  font-family: var(--font-mono), monospace;
   font-size: 14px;
   white-space: pre-wrap;
 }
@@ -102,5 +89,5 @@
 }
 
 .link {
-  color: var(--amber);
+  color: var(--accent);
 }

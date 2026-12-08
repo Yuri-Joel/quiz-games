@@ -1,0 +1,12 @@
+.timer,
+.timerUrgent {
+  font-family: var(--font-mono), monospace;
+  font-size: 22px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.timerUrgent {
+  color: var(--accent);
+}

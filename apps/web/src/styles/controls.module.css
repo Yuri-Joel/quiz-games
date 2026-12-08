@@ -12,48 +12,63 @@
 }
 
 .primary {
-  background: var(--amber);
-  color: var(--night);
+  background: var(--suez);
+  color: var(--on-suez);
   border: 0;
 }
 
 .primary:hover {
-  background: #ffbb1f;
+  background: #6aacff;
 }
 
 .primary:disabled {
-  background: var(--border);
-  color: var(--text-muted);
+  background: var(--line);
+  color: var(--ink-faint);
   cursor: not-allowed;
 }
 
 .secondary {
   background: transparent;
-  color: var(--paper);
-  border: 1px solid var(--text-muted);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono), monospace;
+  font-weight: 500;
+  font-size: 14px;
 }
 
 .secondary:hover {
-  border-color: var(--paper);
+  border-color: var(--suez);
+}
+
+.secondary:disabled {
+  color: var(--ink-faint);
+  cursor: not-allowed;
 }
 
 .input {
+  font-family: var(--font-mono), monospace;
   min-height: 44px;
   width: 100%;
   padding: 0 var(--space-3);
-  background: var(--night);
-  border: 1px solid var(--border);
+  background: var(--ground);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
 }
 
 .input:focus {
-  border-color: var(--suez-blue);
+  border-color: var(--suez);
   outline: none;
 }
 
 .label {
   display: block;
   margin-bottom: var(--space-2);
-  color: var(--text-muted);
+  color: var(--ink-soft);
   font-size: 14px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  color: var(--suez);
 }

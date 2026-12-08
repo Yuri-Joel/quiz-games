@@ -19,7 +19,7 @@ interface CodeViewProps {
 const PADDING = 16;
 const MIN_FONT = 11;
 const MAX_FONT = 17;
-// Average advance of IBM Plex Mono relative to the font size.
+// Average advance of JetBrains Mono relative to the font size.
 const CHAR_RATIO = 0.6;
 
 const NO_MARKS: Record<number, LineMark> = {};
@@ -31,7 +31,7 @@ const MARK_COLOR: Record<LineMark, number> = {
 };
 
 function codeFontFamily(): string {
-  const value = getComputedStyle(document.body).getPropertyValue("--font-code").trim();
+  const value = getComputedStyle(document.body).getPropertyValue("--font-mono").trim();
   return value || "monospace";
 }
 
@@ -105,7 +105,9 @@ export function CodeView({ code, watermark, onLineTap, marks = NO_MARKS }: CodeV
     app.stage.removeChildren().forEach((child) => child.destroy({ children: true }));
 
     const fontFamily = codeFontFamily();
-    const styleFor = (fill: number) => new TextStyle({ fontFamily, fontSize, fill });
+    // A tiny letter spacing turns off ligatures, so "=>" is not drawn as one arrow.
+    const styleFor = (fill: number) =>
+      new TextStyle({ fontFamily, fontSize, fill, letterSpacing: 0.01 });
     const tokenStyles = Object.fromEntries(
       Object.entries(codeTheme.tokens).map(([kind, color]) => [kind, styleFor(color)]),
     );

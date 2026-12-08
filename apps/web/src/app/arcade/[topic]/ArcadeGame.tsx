@@ -86,7 +86,7 @@ export function ArcadeGame({ topic, level }: ArcadeGameProps) {
         <QuestionView
           key={question.variantId}
           question={question}
-          watermark={user?.username ?? messages.brand.name}
+          watermark={user?.handle ?? messages.brand.name}
           reveal={reveal}
           submitting={submitting}
           onAnswer={answer}

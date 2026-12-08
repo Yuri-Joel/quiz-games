@@ -12,9 +12,9 @@ html {
 
 body {
   margin: 0;
-  background: var(--night);
-  color: var(--paper);
-  font-family: var(--font-text), system-ui, sans-serif;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.55;
 }
@@ -22,10 +22,9 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   margin: 0;
 }
 
@@ -44,12 +43,14 @@ input {
 }
 
 code,
-kbd {
-  font-family: var(--font-code), ui-monospace, monospace;
+kbd,
+pre {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-ligatures: none;
 }
 
 :focus-visible {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -57,7 +58,22 @@ kbd {
   width: 100%;
   max-width: var(--content-width);
   margin: 0 auto;
-  padding: var(--space-6) var(--space-4) var(--space-8);
+  padding: var(--space-7) var(--gutter) var(--space-8);
+}
+
+::selection {
+  background: var(--suez);
+  color: var(--on-suez);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .visually-hidden {

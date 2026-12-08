@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, IBM_Plex_Mono, Instrument_Sans } from "next/font/google";
+import { Archivo, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -7,22 +7,16 @@ import { SessionProvider } from "@/lib/session";
 import { messages } from "@/messages/pt-AO";
 import "@/styles/globals.css";
 
-const display = Bricolage_Grotesque({
+const sans = Archivo({
   subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-display",
+  weight: ["400", "500", "600", "800"],
+  variable: "--font-sans",
 });
 
-const text = Instrument_Sans({
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  variable: "--font-text",
-});
-
-const code = IBM_Plex_Mono({
+const mono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
-  variable: "--font-code",
+  variable: "--font-mono",
 });
 
 export const metadata: Metadata = {
@@ -34,12 +28,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#071A33",
+  themeColor: "#050a14",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-AO" className={`${display.variable} ${text.variable} ${code.variable}`}>
+    <html lang="pt-AO" className={`${sans.variable} ${mono.variable}`}>
       <body>
         <SessionProvider>
           <SiteHeader />

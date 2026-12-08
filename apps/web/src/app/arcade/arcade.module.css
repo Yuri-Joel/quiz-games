@@ -5,11 +5,11 @@
 .intro {
   margin-top: var(--space-3);
   max-width: 60ch;
-  color: var(--text-muted);
+  color: var(--ink-soft);
 }
 
 .error {
-  color: var(--danger);
+  color: var(--err);
   margin-top: var(--space-4);
 }
 
@@ -24,7 +24,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: var(--space-5);
   padding: var(--space-5) 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line);
 }
 
 .trackName {
@@ -33,7 +33,7 @@
 
 .trackHint {
   margin-top: var(--space-1);
-  color: var(--text-muted);
+  color: var(--ink-soft);
   font-size: 14px;
 }
 
@@ -47,7 +47,7 @@
 .level {
   display: grid;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   text-decoration: none;
   font-weight: 600;
@@ -57,11 +57,11 @@
 .level span {
   font-weight: 400;
   font-size: 13px;
-  color: var(--text-muted);
+  color: var(--ink-soft);
 }
 
 .level:hover {
-  border-color: var(--amber);
+  border-color: var(--accent);
 }
 
 .game {
@@ -76,23 +76,23 @@
   gap: var(--space-4);
   align-items: baseline;
   padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border);
-  color: var(--text-muted);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
   font-size: 14px;
 }
 
 .back {
-  color: var(--paper);
+  color: var(--ink);
 }
 
 .score {
   margin-left: auto;
-  font-family: var(--font-code), monospace;
+  font-family: var(--font-mono), monospace;
 }
 
 .levelTag {
   font-size: 13px;
-  color: var(--text-muted);
+  color: var(--ink-soft);
   white-space: nowrap;
 }
 

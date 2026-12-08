@@ -11,7 +11,7 @@
 }
 
 .prompt {
-  font-family: var(--font-display), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 20px;
   font-weight: 600;
   line-height: 1.25;
@@ -28,14 +28,14 @@
   padding: var(--space-3);
   text-align: left;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   cursor: pointer;
   overflow-wrap: anywhere;
 }
 
 .option:hover:not(:disabled) {
-  border-color: var(--suez-blue);
+  border-color: var(--suez);
 }
 
 .option:disabled {
@@ -55,11 +55,11 @@
 }
 
 .mono {
-  font-family: var(--font-code), monospace;
+  font-family: var(--font-mono), monospace;
 }
 
 .muted {
-  color: var(--text-muted);
+  color: var(--ink-soft);
   margin-right: auto;
 }
 
@@ -71,7 +71,7 @@
   padding: 2px 6px;
   background: var(--surface);
   border-radius: var(--radius);
-  color: var(--amber);
+  color: var(--accent);
 }
 
 .sequence {
@@ -88,7 +88,7 @@
   height: 44px;
   display: grid;
   place-items: center;
-  border: 1px dashed var(--text-muted);
+  border: 1px dashed var(--ink-soft);
   border-radius: var(--radius);
 }
 
@@ -97,7 +97,7 @@
   height: 44px;
   padding: 0 var(--space-3);
   background: var(--surface);
-  border: 1px solid var(--suez-blue);
+  border: 1px solid var(--suez);
   border-radius: var(--radius);
   cursor: pointer;
 }
@@ -108,30 +108,30 @@
   gap: var(--space-2);
   padding: var(--space-4);
   background: var(--surface);
-  border-left: 4px solid var(--success);
+  border-left: 4px solid var(--ok);
   border-radius: var(--radius);
 }
 
 .revealWrong {
-  border-left-color: var(--danger);
+  border-left-color: var(--err);
 }
 
 .verdict {
-  font-family: var(--font-display), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 22px;
   font-weight: 700;
 }
 
 .revealCorrect .verdict {
-  color: var(--success);
+  color: var(--ok);
 }
 
 .revealWrong .verdict {
-  color: var(--danger);
+  color: var(--err);
 }
 
 .explanation {
-  color: var(--text-muted);
+  color: var(--ink-soft);
 }
 
 @media (max-width: 520px) {

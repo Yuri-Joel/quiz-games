@@ -3,12 +3,12 @@
 import type { AnswerValue, DailyReveal, DailyStart, DailyStatus } from "@kamba/shared";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Countdown } from "@/components/Countdown";
 import { QuestionView } from "@/components/question/QuestionView";
 import { ApiError, api } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { messages } from "@/messages/pt-AO";
 import controls from "@/styles/controls.module.css";
-import { Countdown } from "./Countdown";
 import { ShareResult } from "./ShareResult";
 import styles from "./daily.module.css";
 
@@ -95,7 +95,7 @@ export function DailyChallenge() {
       <div className={styles.game}>
         <QuestionView
           question={round.question}
-          watermark={user?.username ?? ""}
+          watermark={user?.handle ?? ""}
           reveal={reveal}
           submitting={submitting}
           onAnswer={answer}
@@ -153,7 +153,7 @@ export function DailyChallenge() {
               {t.start}
             </button>
           ) : (
-            <Link href="/entrar?next=/diario" className={controls.primary}>
+            <Link href="/jogar" className={controls.primary}>
               {t.loginToPlay}
             </Link>
           )}
