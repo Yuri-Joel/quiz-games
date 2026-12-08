@@ -1,0 +1,22 @@
+.arena,
+.compact {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+  transition: height 0.3s ease;
+}
+
+.arena {
+  height: clamp(300px, 46vw, 380px);
+}
+
+.compact {
+  height: 96px;
+}
+
+.arena canvas,
+.compact canvas {
+  display: block;
+}

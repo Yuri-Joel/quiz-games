@@ -13,9 +13,11 @@
   "dependencies": {
     "@kamba/shared": "workspace:*",
     "next": "^16.5.1",
+    "phaser": "^4.2.1",
     "pixi.js": "^8.23.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "socket.io-client": "^4.8.4"
   },
   "devDependencies": {
     "@kamba/config": "workspace:*",
