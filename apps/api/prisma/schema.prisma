@@ -1,0 +1,259 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Level {
+  NDENGUE
+  KAMBA
+  MAIS_VELHO
+  KOTA
+  SOBA
+}
+
+enum QuestionType {
+  OUTPUT
+  FIND_BUG
+  ORDER_EXECUTION
+  COMPLETE_CODE
+  TRUE_FALSE
+  SHORT_VALUE
+  OPEN_CODE
+}
+
+enum Topic {
+  BASICS
+  ARRAYS
+  CLOSURES
+  ASYNC
+  EVENT_LOOP
+}
+
+enum GameMode {
+  ARCADE
+  DAILY
+  VS_BOT
+  ONLINE
+  COOP
+}
+
+enum MatchPhase {
+  CARDS
+  GOAL
+  DEFENSE
+}
+
+enum MatchStatus {
+  WAITING
+  RUNNING
+  FINISHED
+  ABANDONED
+}
+
+model User {
+  id          String   @id @default(cuid())
+  username    String   @unique
+  displayName String
+  email       String?  @unique
+  avatarUrl   String?
+  githubLogin String?  @unique
+  province    String?
+  schoolId    String?
+  school      School?  @relation(fields: [schoolId], references: [id])
+  createdAt   DateTime @default(now())
+
+  accounts     Account[]
+  sessions     Session[]
+  rating       Rating?
+  answers      Answer[]
+  matchPlayers MatchPlayer[]
+  dailyResults DailyResult[]
+  cards        UserCard[]
+  friendsFrom  Friendship[]  @relation("FriendshipFrom")
+  friendsTo    Friendship[]  @relation("FriendshipTo")
+}
+
+model Account {
+  id                String @id @default(cuid())
+  userId            String
+  user              User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider          String
+  providerAccountId String
+
+  @@unique([provider, providerAccountId])
+}
+
+// id is the SHA-256 of the cookie token, so a database leak does not leak
+// usable sessions.
+model Session {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model EmailLoginToken {
+  tokenHash String   @id
+  email     String
+  expiresAt DateTime
+}
+
+model School {
+  id       String @id @default(cuid())
+  name     String
+  province String
+  users    User[]
+
+  @@unique([name, province])
+}
+
+// Mirrors packages/questions so answers keep a stable reference even after a
+// template file is edited or removed.
+model QuestionTemplate {
+  id       String            @id
+  version  Int
+  level    Level
+  topic    Topic
+  type     QuestionType
+  active   Boolean           @default(true)
+  variants QuestionVariant[]
+  daily    DailyChallenge[]
+}
+
+// Stored so the server can check an answer later without ever sending it to
+// the client. answer holds { answer, explanation }.
+model QuestionVariant {
+  id              String           @id @default(cuid())
+  templateId      String
+  template        QuestionTemplate @relation(fields: [templateId], references: [id])
+  templateVersion Int
+  seed            Int
+  shuffleSeed     Int
+  payload         Json
+  answer          Json
+  createdAt       DateTime         @default(now())
+  answers         Answer[]
+  dailyResults    DailyResult[]
+}
+
+model Answer {
+  id         String          @id @default(cuid())
+  userId     String
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  variantId  String
+  variant    QuestionVariant @relation(fields: [variantId], references: [id])
+  matchId    String?
+  match      Match?          @relation(fields: [matchId], references: [id])
+  mode       GameMode
+  value      Json
+  correct    Boolean
+  points     Int
+  sentAt     DateTime
+  receivedAt DateTime        @default(now())
+  elapsedMs  Int
+  tabHidden  Int             @default(0)
+
+  @@index([userId, receivedAt])
+}
+
+model DailyChallenge {
+  date       DateTime         @id @db.Date
+  templateId String
+  template   QuestionTemplate @relation(fields: [templateId], references: [id])
+  seed       Int
+  results    DailyResult[]
+}
+
+// Created when the player opens the question, so the server owns the clock.
+model DailyResult {
+  userId     String
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date       DateTime        @db.Date
+  challenge  DailyChallenge  @relation(fields: [date], references: [date])
+  variantId  String
+  variant    QuestionVariant @relation(fields: [variantId], references: [id])
+  startedAt  DateTime        @default(now())
+  answeredAt DateTime?
+  correct    Boolean         @default(false)
+  elapsedMs  Int?
+  points     Int             @default(0)
+
+  @@id([userId, date])
+  @@index([date, points])
+}
+
+model Rating {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  elo       Int      @default(1000)
+  league    Level    @default(NDENGUE)
+  games     Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model Match {
+  id        String        @id @default(cuid())
+  mode      GameMode
+  roomCode  String?
+  isPrivate Boolean       @default(false)
+  level     Level
+  status    MatchStatus   @default(WAITING)
+  phase     MatchPhase?
+  startedAt DateTime?
+  endedAt   DateTime?
+  players   MatchPlayer[]
+  answers   Answer[]
+
+  @@index([roomCode])
+}
+
+model MatchPlayer {
+  id         String  @id @default(cuid())
+  matchId    String
+  match      Match   @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?   @relation(fields: [userId], references: [id])
+  botProfile String?
+  memoryMb   Int     @default(8)
+  score      Int     @default(0)
+  placement  Int?
+  eloDelta   Int?
+
+  @@unique([matchId, userId])
+}
+
+model Card {
+  id          String     @id
+  name        String
+  description String
+  power       Json
+  users       UserCard[]
+}
+
+model UserCard {
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cardId     String
+  card       Card     @relation(fields: [cardId], references: [id])
+  unlockedAt DateTime @default(now())
+
+  @@id([userId, cardId])
+}
+
+model Friendship {
+  fromId    String
+  from      User     @relation("FriendshipFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  toId      String
+  to        User     @relation("FriendshipTo", fields: [toId], references: [id], onDelete: Cascade)
+  accepted  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@id([fromId, toId])
+}
