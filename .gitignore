@@ -18,3 +18,6 @@ apps/api/src/generated
 *.pem
 *.log
 .vercel
+
+# Written by next dev/build for AI coding agents
+apps/web/AGENTS.md
