@@ -7,12 +7,14 @@ import { ApiError, api } from "./api";
 interface SessionState {
   user: User | null;
   loading: boolean;
+  login: (email: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
 const SessionContext = createContext<SessionState>({
   user: null,
   loading: true,
+  login: async () => {},
   logout: async () => {},
 });
 
@@ -30,13 +32,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false));
   }, []);
 
+  const login = useCallback(async (email: string) => {
+    setUser(await api.login(email));
+  }, []);
+
   const logout = useCallback(async () => {
     await api.logout();
     setUser(null);
   }, []);
 
   return (
-    <SessionContext.Provider value={{ user, loading, logout }}>{children}</SessionContext.Provider>
+    <SessionContext.Provider value={{ user, loading, login, logout }}>
+      {children}
+    </SessionContext.Provider>
   );
 }
 

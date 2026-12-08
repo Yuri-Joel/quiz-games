@@ -48,8 +48,11 @@ function post<T>(path: string, body?: unknown): Promise<T> {
 export const api = {
   me: () => request<User>("/me"),
   logout: () => post<void>("/auth/logout"),
-  emailLogin: (email: string) => post<void>("/auth/email", { email }),
-  githubLoginUrl: (next = "/") => `${API_URL}/auth/github?next=${encodeURIComponent(next)}`,
+  login: (email: string) => post<User>("/auth/login", { email }),
+  onlineStats: () =>
+    request<{ rooms: number; privateRooms: number; players: number; queued: number }>(
+      "/online/stats",
+    ),
 
   tracks: () => request<Track[]>("/arcade/tracks"),
   arcadeQuestion: (body: { topic: Topic; level?: Level; previousTemplateId?: string }) =>

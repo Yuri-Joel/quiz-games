@@ -1,0 +1,92 @@
+.gate,
+.menu {
+  max-width: 560px;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.prompt {
+  font-family: var(--font-mono), monospace;
+  font-size: 14px;
+  color: var(--suez);
+}
+
+.handle {
+  color: var(--ink);
+}
+
+.title {
+  font-size: clamp(36px, 6vw, 56px);
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+.small {
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+
+.row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.row input {
+  flex: 1;
+}
+
+.error {
+  color: var(--err);
+}
+
+.options {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.option,
+.optionMain {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  background: var(--surface);
+}
+
+.optionMain {
+  background: var(--suez);
+  color: var(--on-suez);
+  border-color: var(--suez);
+}
+
+.option:hover {
+  border-color: var(--suez);
+}
+
+.optionName {
+  font-weight: 800;
+  font-size: 22px;
+}
+
+.optionText {
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.optionMain .optionText {
+  color: var(--on-suez);
+  opacity: 0.8;
+}
+
+@media (max-width: 520px) {
+  .row {
+    flex-direction: column;
+  }
+}

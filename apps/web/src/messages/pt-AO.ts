@@ -5,14 +5,16 @@ export const messages = {
     name: "Kamba",
     signature: "uma solução Suez Inovações",
     section: "Desenvolvedores",
+    footer: "Desafios de JavaScript a contra-relógio. Uma solução Suez Inovações, feita em Luanda.",
   },
 
   nav: {
-    arcade: "Arcade",
-    daily: "Desafio do dia",
-    ranking: "Ranking",
-    login: "Entrar",
-    logout: "Sair",
+    arcade: "arcade",
+    online: "online",
+    daily: "desafio-do-dia",
+    ranking: "ranking",
+    play: "Iniciar jogo",
+    logout: "sair",
   },
 
   levels: {
@@ -59,66 +61,167 @@ export const messages = {
   },
 
   home: {
-    title: "Desafios de JavaScript a contra-relógio",
+    status: "salas abertas · Luanda · online",
+    title: "Prova que és dev. Em 10 segundos.",
     intro:
-      "Kamba é um jogo para devs: perguntas curtas de JavaScript, com 10 a 25 segundos para responder. " +
-      "Não dá tempo de perguntar a uma IA, por isso conta mesmo o que sabes.",
-    dailyCta: "Jogar o desafio de hoje",
-    arcadeCta: "Treinar no Arcade",
-    modesTitle: "Modos",
-    available: "Disponível",
-    soon: "Em breve",
+      "Kamba é um jogo de JavaScript a contra-relógio, feito em Luanda pela Suez Inovações. " +
+      "Perguntas curtas, 10 a 25 segundos para responder: não dá tempo de perguntar a uma IA.",
+    playCta: "Iniciar jogo →",
+    arcadeCta: "▶ Treinar no Arcade",
+    ticker: [
+      "closures",
+      "event loop",
+      "Promise.all",
+      "hoisting",
+      "this",
+      "async/await",
+      "prototype",
+      "setTimeout",
+      "typeof null",
+      "spread",
+      "generators",
+      "try/catch",
+    ],
+    devsEyebrow: "// devs online",
+    devsTitle: "Estes são os devs que estão a jogar.",
+    devsOnline: (n: number) => (n === 1 ? "1 dev numa sala" : `${n} devs em salas`),
+    roomsOpen: (n: number) => (n === 1 ? "1 sala aberta" : `${n} salas abertas`),
+    devsEmpty: "Ninguém no ranking de hoje ainda. O primeiro lugar está livre.",
+    devsRankingLink: "Ver o ranking completo →",
+    modesEyebrow: "// git log --modos",
+    modesTitle: "Escolhe como queres jogar.",
     modes: [
       {
-        name: "Desafio do dia",
-        text: "A mesma pergunta para toda a gente, uma vez por dia. Partilha o resultado no WhatsApp.",
-        available: true,
-      },
-      {
+        hash: "a1f9c3e",
         name: "Arcade",
-        text: "Sem tempo e com explicação depois de cada resposta. Escolhe o tema e o nível.",
+        text: "Sem relógio e com explicação depois de cada resposta. Para aprender por tema.",
         available: true,
       },
       {
+        hash: "b72d04a",
+        name: "Desafio do dia",
+        text: "Uma pergunta igual para toda a gente, uma vez por dia. O resultado vai para o WhatsApp.",
+        available: true,
+      },
+      {
+        hash: "c3e8f17",
+        name: "Modo online",
+        text: "Salas de 4 a 8 devs, públicas ou privadas. Convidas os amigos com um código.",
+        available: true,
+      },
+      {
+        hash: "d40b9e2",
         name: "Contra o PC",
-        text: "Bots com nível e personalidade, para treinar a velocidade.",
+        text: "Bots com nível e personalidade.",
         available: false,
       },
       {
-        name: "Duelo online",
-        text: "Salas de 4 a 8 jogadores, com cartas, golos e defesa do servidor.",
-        available: false,
-      },
-      {
+        hash: "e5a1c6d",
         name: "Pair Programming",
-        text: "Dois jogadores contra um boss, cada um só vê metade do código.",
+        text: "Dois devs contra um boss, cada um só vê metade do código.",
         available: false,
       },
     ],
-    leaguesTitle: "Ligas",
-    leaguesText: "Cada pergunta tem um nível. No ranking, os níveis são as ligas.",
-    contributeTitle: "Escreve perguntas para o jogo",
+    available: "HEAD",
+    soon: "em breve",
+    leaguesEyebrow: "// ligas",
+    leaguesTitle: "Do Ndengue ao Soba.",
+    leaguesText: "Cada pergunta tem um nível. Quanto mais alto, menos tempo tens.",
+    contributeCommand: '$ git commit -m "adicionei uma pergunta"',
+    contributeTitle: "Escreve perguntas para o jogo.",
     contributeText:
-      "As perguntas vivem num repositório aberto. Cada uma é um ficheiro TypeScript com variáveis, " +
+      "O código é aberto. Cada pergunta é um ficheiro TypeScript com variáveis, " +
       "e os testes confirmam a resposta antes do merge.",
-    contributeLink: "Ver o guia de contribuição",
-    repoUrl: "https://github.com/SUEZ-WORKSPACE/kamba/blob/main/CONTRIBUTING.md",
+    contributeLink: "Ver o guia de contribuição →",
+    repoUrl: "https://github.com/Yuri-Joel/quiz-games",
+    contributingUrl: "https://github.com/Yuri-Joel/quiz-games/blob/main/CONTRIBUTING.md",
   },
 
-  login: {
-    title: "Entrar",
-    intro: "Precisas de conta para jogar o desafio do dia e aparecer no ranking. O Arcade é livre.",
-    github: "Entrar com GitHub",
-    or: "ou recebe um link por e-mail",
+  play: {
+    title: "Iniciar jogo",
+    prompt: "dev@kamba:~$ login",
+    intro: "Só precisamos do teu e-mail. Sem palavra-passe, sem confirmação.",
     email: "E-mail",
-    send: "Enviar link",
-    sent: (email: string) =>
-      `Enviámos um link para ${email}. Abre-o neste dispositivo nos próximos 15 minutos.`,
+    enter: "Entrar →",
+    privacy:
+      "No ranking e nas salas, os outros só vêem o teu e-mail mascarado, por exemplo yuri*****@***.com.",
+    signedAs: "Estás a jogar como",
+    chooseTitle: "O que vamos jogar?",
+    options: [
+      {
+        href: "/online",
+        name: "Modo online",
+        text: "Salas de 4 a 8 devs, a contar para o ranking.",
+      },
+      { href: "/arcade", name: "Arcade", text: "Sem relógio, com explicação." },
+      { href: "/diario", name: "Desafio do dia", text: "Uma pergunta, uma tentativa." },
+    ],
     errors: {
-      github: "Não foi possível entrar com o GitHub. Tenta outra vez.",
-      link: "O link expirou ou já foi usado. Pede um novo.",
-      generic: "Algo correu mal. Tenta outra vez daqui a pouco.",
+      invalid: "Esse e-mail não parece válido.",
+      generic: "Não foi possível entrar. Tenta outra vez.",
     },
+  },
+
+  online: {
+    title: "Modo online",
+    intro:
+      "Entra numa sala pública para jogar com quem estiver online, ou cria uma sala privada e convida os teus amigos.",
+    level: "Nível da sala",
+    quickJoin: "Entrar numa sala pública →",
+    quickJoinHint: "Começa sozinha quando houver 4 devs.",
+    createPrivate: "Criar sala privada",
+    createPrivateHint: "Recebes um código para partilhar. Tu decides quando começa.",
+    joinWithCode: "Entrar com código",
+    codePlaceholder: "ABC234",
+    join: "Entrar",
+    stats: (players: number, rooms: number) =>
+      `${players} ${players === 1 ? "dev" : "devs"} em ${rooms} ${rooms === 1 ? "sala" : "salas"}`,
+    connecting: "A ligar ao servidor...",
+    errorFor: (code: string): string =>
+      ({
+        "room-not-found": "Não existe nenhuma sala com esse código.",
+        "not-authenticated": "Inicia o jogo com o teu e-mail primeiro.",
+        "not-host": "Só quem criou a sala pode começar.",
+        "not-enough-players": "Ainda não há devs suficientes.",
+      })[code] ?? "Algo correu mal. Tenta outra vez.",
+  },
+
+  queue: {
+    title: "Estás na fila",
+    position: (n: number) => `${n}.º na fila`,
+    reasons: {
+      "server-full":
+        "O servidor está na capacidade máxima de salas. Entras assim que uma sala fechar.",
+      "room-full": "A sala está cheia. Entras assim que alguém sair.",
+      "room-busy": "Está uma partida a decorrer. Entras quando ela acabar.",
+    },
+    leave: "Sair da fila",
+  },
+
+  room: {
+    code: "Código da sala",
+    publicRoom: "Sala pública",
+    privateRoom: "Sala privada",
+    waiting: (have: number, need: number) =>
+      have >= need ? "Já há devs suficientes." : `A aguardar outros devs (${have}/${need})`,
+    emptySeat: "à espera de um dev",
+    host: "anfitrião",
+    you: "tu",
+    invite: "Convida amigos",
+    inviteText: (code: string, url: string) =>
+      `Bora jogar Kamba? Entra na minha sala de JavaScript com o código ${code}: ${url}`,
+    copyLink: "Copiar link",
+    copied: "Link copiado",
+    shareWhatsApp: "Enviar por WhatsApp",
+    start: "Começar partida →",
+    starting: "A partida vai começar. Prepara-te.",
+    round: (n: number, total: number) => `Ronda ${n} de ${total}`,
+    nextRound: "A próxima ronda está a chegar",
+    finished: "Fim da partida",
+    rematch: "Fica na sala para jogar outra vez. A próxima partida abre daqui a pouco.",
+    leave: "Sair da sala",
+    answered: "respondeu",
+    points: (n: number) => `${n} pts`,
   },
 
   arcade: {
