@@ -1,0 +1,4 @@
+{
+  "extends": "@kamba/config/tsconfig/node.json",
+  "include": ["src", "test", "prisma.config.ts", "tsup.config.ts"]
+}
