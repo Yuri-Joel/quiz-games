@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { levelSchema } from "./levels";
-import { publicQuestionSchema } from "./questions";
+import { publicQuestionSchema, revealSchema } from "./questions";
 
+// The three phases of a full online match. Phase 1 rooms only play question
+// rounds; cards, goal and defense arrive later on top of the same room flow.
 export const MATCH_PHASES = ["cards", "goal", "defense"] as const;
 export const matchPhaseSchema = z.enum(MATCH_PHASES);
 export type MatchPhase = z.infer<typeof matchPhaseSchema>;
@@ -13,6 +15,7 @@ export type GameMode = z.infer<typeof gameModeSchema>;
 export const ROOM_MIN_PLAYERS = 4;
 export const ROOM_MAX_PLAYERS = 8;
 export const ROOM_CODE_LENGTH = 6;
+export const ROOM_ROUNDS = 6;
 export const STARTING_MEMORY_MB = 8;
 export const HAND_SIZE = 5;
 export const PHASE_TRANSITION_MS = 3000;
@@ -29,26 +32,36 @@ export const CARD_IDS = [
 export const cardIdSchema = z.enum(CARD_IDS);
 export type CardId = z.infer<typeof cardIdSchema>;
 
-export const playerStateSchema = z.object({
-  id: z.string(),
-  username: z.string(),
-  isBot: z.boolean(),
-  memoryMb: z.number().int().min(0),
-  score: z.number().int(),
-  hand: z.array(cardIdSchema).optional(),
-  connected: z.boolean(),
-});
-export type PlayerState = z.infer<typeof playerStateSchema>;
+export const ROOM_STATUSES = ["waiting", "starting", "playing", "reveal", "finished"] as const;
+export const roomStatusSchema = z.enum(ROOM_STATUSES);
+export type RoomStatus = z.infer<typeof roomStatusSchema>;
 
-// The server is the authority. Clients receive this snapshot and draw the
-// scene for the current phase; they never compute game outcomes.
-export const gameStateSchema = z.object({
-  matchId: z.string(),
-  level: levelSchema,
-  phase: matchPhaseSchema,
-  round: z.number().int().min(1),
-  question: publicQuestionSchema.nullable(),
-  deadline: z.number().int().nullable(),
-  players: z.array(playerStateSchema),
+export const roomPlayerSchema = z.object({
+  id: z.string(),
+  handle: z.string(),
+  score: z.number().int(),
+  connected: z.boolean(),
+  answered: z.boolean(),
+  isHost: z.boolean(),
 });
-export type GameState = z.infer<typeof gameStateSchema>;
+export type RoomPlayer = z.infer<typeof roomPlayerSchema>;
+
+// The server is the authority and sends each player their own snapshot: the
+// question is a different variation per player, and the reveal is personal.
+export const roomStateSchema = z.object({
+  code: z.string(),
+  isPrivate: z.boolean(),
+  level: levelSchema,
+  status: roomStatusSchema,
+  minPlayers: z.number().int(),
+  maxPlayers: z.number().int(),
+  players: z.array(roomPlayerSchema),
+  round: z.number().int().min(0),
+  totalRounds: z.number().int(),
+  startsAt: z.number().int().nullable(),
+  deadline: z.number().int().nullable(),
+  serverNow: z.number().int(),
+  question: publicQuestionSchema.nullable(),
+  reveal: revealSchema.extend({ points: z.number().int() }).nullable(),
+});
+export type RoomState = z.infer<typeof roomStateSchema>;

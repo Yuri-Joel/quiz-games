@@ -1,4 +1,4 @@
 {
   "extends": "@kamba/config/tsconfig/node.json",
-  "include": ["src"]
+  "include": ["src", "test"]
 }

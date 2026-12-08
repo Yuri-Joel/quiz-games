@@ -1,37 +1,62 @@
 import { z } from "zod";
-import { answerValueSchema, revealSchema } from "./questions";
-import { ROOM_CODE_LENGTH, cardIdSchema, gameStateSchema, matchPhaseSchema } from "./game-state";
+import { ROOM_CODE_LENGTH, cardIdSchema, matchPhaseSchema, roomStateSchema } from "./game-state";
 import { levelSchema } from "./levels";
+import { answerValueSchema } from "./questions";
 
-// Online rooms arrive in a later phase. The payloads are defined now so the
-// database schema and the client scenes are designed against the same shapes.
+export const ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 export const roomCodeSchema = z
   .string()
+  .trim()
+  .toUpperCase()
   .length(ROOM_CODE_LENGTH)
-  .regex(/^[A-Z0-9]+$/);
+  .refine((code) => [...code].every((c) => ROOM_CODE_ALPHABET.includes(c)));
 
 export const clientEventSchemas = {
-  "room:create": z.object({ level: levelSchema, isPrivate: z.boolean() }),
+  "room:quick-join": z.object({ level: levelSchema }),
+  "room:create": z.object({ level: levelSchema }),
   "room:join": z.object({ code: roomCodeSchema }),
   "room:leave": z.object({}),
-  "room:ready": z.object({ ready: z.boolean() }),
+  "queue:leave": z.object({}),
+  "room:start": z.object({}),
   "answer:submit": z.object({
     variantId: z.string(),
     value: answerValueSchema,
+    tabHiddenCount: z.number().int().min(0).max(100),
   }),
+  // Reserved for the next phases of an online match.
   "card:play": z.object({ cardId: cardIdSchema, targetPlayerId: z.string().optional() }),
   "goal:shoot": z.object({ code: z.string().max(2000) }),
   "defense:deploy": z.object({ waveId: z.string(), code: z.string().max(2000) }),
-  "tab:hidden": z.object({ hiddenMs: z.number().int().min(0) }),
 } as const;
 
+export const QUEUE_REASONS = ["server-full", "room-full", "room-busy"] as const;
+export const queueReasonSchema = z.enum(QUEUE_REASONS);
+export type QueueReason = z.infer<typeof queueReasonSchema>;
+
+export const queueStatusSchema = z.object({
+  position: z.number().int().min(1),
+  reason: queueReasonSchema,
+  code: z.string().nullable(),
+});
+export type QueueStatus = z.infer<typeof queueStatusSchema>;
+
+export const roomAckSchema = z.union([
+  z.object({ ok: z.literal(true), code: z.string() }),
+  z.object({ ok: z.literal(true), queue: queueStatusSchema }),
+  z.object({ ok: z.literal(false), error: z.string() }),
+]);
+export type RoomAck = z.infer<typeof roomAckSchema>;
+
 export const serverEventSchemas = {
-  "room:joined": z.object({ code: roomCodeSchema, matchId: z.string() }),
-  "room:error": z.object({ reason: z.string() }),
-  "state:update": gameStateSchema,
+  "room:state": roomStateSchema,
+  "room:closed": z.object({ reason: z.string() }),
+  // Sent while waiting for a free slot, and once more with the room code when
+  // the player is let in.
+  "queue:update": queueStatusSchema,
+  "queue:admitted": z.object({ code: z.string() }),
+  // Reserved for the next phases of an online match.
   "phase:transition": z.object({ to: matchPhaseSchema, startsAt: z.number().int() }),
-  "answer:reveal": revealSchema.extend({ points: z.number().int() }),
   "card:played": z.object({
     playerId: z.string(),
     cardId: cardIdSchema,

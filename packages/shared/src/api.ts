@@ -4,14 +4,12 @@ import { answerValueSchema, publicQuestionSchema, revealSchema, topicSchema } fr
 
 export const userSchema = z.object({
   id: z.string(),
-  username: z.string(),
-  displayName: z.string(),
-  avatarUrl: z.string().nullable(),
-  githubLogin: z.string().nullable(),
+  email: z.string(),
+  handle: z.string(),
 });
 export type User = z.infer<typeof userSchema>;
 
-export const emailLoginBodySchema = z.object({
+export const loginBodySchema = z.object({
   email: z.email().max(254),
 });
 
@@ -71,9 +69,8 @@ export type DailyReveal = z.infer<typeof dailyRevealSchema>;
 
 export const leaderboardEntrySchema = z.object({
   rank: z.number().int(),
-  username: z.string(),
-  displayName: z.string(),
-  avatarUrl: z.string().nullable(),
+  userId: z.string(),
+  handle: z.string(),
   points: z.number().int(),
 });
 export type LeaderboardEntry = z.infer<typeof leaderboardEntrySchema>;
