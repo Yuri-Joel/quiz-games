@@ -1,0 +1,29 @@
+{
+  "name": "@kamba/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc"
+  },
+  "dependencies": {
+    "@kamba/shared": "workspace:*",
+    "next": "^16.5.1",
+    "pixi.js": "^8.23.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@kamba/config": "workspace:*",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.1",
+    "typescript": "~6.0.3"
+  }
+}
