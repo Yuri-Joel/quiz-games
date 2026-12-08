@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useSession } from "@/lib/session";
+import { gameSound } from "@/lib/sound";
 import { messages } from "@/messages/pt-AO";
 import styles from "./site.module.css";
 
 const LINKS = [
   { href: "/online", label: messages.nav.online },
-  { href: "/arcade", label: messages.nav.arcade },
   { href: "/diario", label: messages.nav.daily },
   { href: "/ranking", label: messages.nav.ranking },
 ];
@@ -16,6 +17,16 @@ const LINKS = [
 export function SiteHeader() {
   const pathname = usePathname();
   const { user, logout } = useSession();
+  const [muted, setMuted] = useState(false);
+
+  useEffect(() => {
+    const id = setTimeout(() => setMuted(gameSound.isMuted()), 0);
+    return () => clearTimeout(id);
+  }, []);
+
+  function toggleSound() {
+    setMuted(gameSound.toggleMute());
+  }
 
   return (
     <header className={styles.header}>
@@ -36,6 +47,15 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className={styles.account}>
+          <button
+            type="button"
+            className={styles.textButton}
+            onClick={toggleSound}
+            title={muted ? "Ligar música" : "Desligar música"}
+            aria-label={muted ? "Ligar música" : "Desligar música"}
+          >
+            {muted ? "🔇 som" : "🔊 música"}
+          </button>
           {user && (
             <>
               <span className={styles.handle}>{user.handle}</span>

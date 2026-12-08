@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
-import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SessionProvider } from "@/lib/session";
 import { messages } from "@/messages/pt-AO";
@@ -28,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050a14",
+  themeColor: "#0c091d",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -38,7 +37,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <SessionProvider>
           <SiteHeader />
           <main>{children}</main>
-          <SiteFooter />
         </SessionProvider>
       </body>
     </html>

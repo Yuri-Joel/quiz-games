@@ -1,12 +1,19 @@
 import { findTemplates, instantiate, type Template } from "@kamba/questions";
 import {
+  DEFAULT_MEMORY_MB,
   ROOM_CODE_ALPHABET,
   ROOM_CODE_LENGTH,
+  ROOM_MAX_PLAYERS,
+  ROOM_ROUNDS,
   TIME_LIMIT_SECONDS,
+  maskEmail,
   type AnswerValue,
   type Level,
+  type MemoryOption,
+  type PublicRoomSummary,
   type QueueStatus,
   type RoomAck,
+  type RoomEmoji,
 } from "@kamba/shared";
 import type { FastifyInstance } from "fastify";
 import { randomInt } from "node:crypto";
@@ -28,12 +35,17 @@ interface QueuedRequest {
   user: RoomUser;
   level: Level;
   isPrivate: boolean;
+  memoryMb: MemoryOption;
 }
 
 export interface RoomEvents {
   state: (userId: string, room: Room) => void;
   queue: (userId: string, status: QueueStatus) => void;
   admitted: (userId: string, code: string) => void;
+  reaction: (
+    userId: string,
+    payload: { playerId: string; handle: string; emoji: RoomEmoji; at: number },
+  ) => void;
 }
 
 // Room state lives in this process. Running more than one API instance needs
@@ -62,21 +74,63 @@ export class RoomManager {
     };
   }
 
-  quickJoin(user: RoomUser, level: Level): RoomAck {
+  listPublicRooms(): PublicRoomSummary[] {
+    return [...this.rooms.values()]
+      .filter((r) => !r.isPrivate)
+      .map((r) => ({
+        code: r.code,
+        level: r.level,
+        status: r.status,
+        memoryMb: r.memoryMb,
+        playersCount: r.players.size,
+        maxPlayers: r.maxPlayers,
+        round: r.round,
+        totalRounds: r.totalRounds,
+        estimatedWaitMinutes: this.estimateRoomWaitMinutes(r),
+      }))
+      .sort((a, b) => {
+        const aOpen = a.status === "waiting" || a.status === "starting" ? 0 : 1;
+        const bOpen = b.status === "waiting" || b.status === "starting" ? 0 : 1;
+        if (aOpen !== bOpen) return aOpen - bOpen;
+        return b.playersCount - a.playersCount;
+      });
+  }
+
+  quickJoin(user: RoomUser, level: Level, memoryMb: MemoryOption = DEFAULT_MEMORY_MB): RoomAck {
     const current = this.currentRoom(user.id);
     if (current) return { ok: true, code: current.code };
 
     const open = [...this.rooms.values()].find(
-      (r) => !r.isPrivate && r.level === level && r.isOpen && !r.isFull,
+      (r) =>
+        !r.isPrivate &&
+        r.level === level &&
+        r.memoryMb === memoryMb &&
+        r.isOpen &&
+        !r.isFull,
     );
     if (open) return this.join(user, open.code);
-    return this.open(user, level, false);
+    return this.open(user, level, false, memoryMb);
   }
 
-  createPrivate(user: RoomUser, level: Level): RoomAck {
+  createPrivate(user: RoomUser, level: Level, memoryMb: MemoryOption = DEFAULT_MEMORY_MB): RoomAck {
     const current = this.currentRoom(user.id);
     if (current) return { ok: true, code: current.code };
-    return this.open(user, level, true);
+    return this.open(user, level, true, memoryMb);
+  }
+
+  react(userId: string, emoji: RoomEmoji): RoomAck {
+    const room = this.currentRoom(userId);
+    if (!room) return { ok: false, error: "not-in-room" };
+    const sender = room.players.get(userId);
+    if (!sender) return { ok: false, error: "not-in-room" };
+    const payload = {
+      playerId: userId,
+      handle: maskEmail(sender.email),
+      emoji,
+      at: Date.now(),
+    };
+    for (const id of room.players.keys()) this.events.reaction(id, payload);
+    return { ok: true, code: room.code };
   }
 
   join(user: RoomUser, code: string): RoomAck {
@@ -179,18 +233,32 @@ export class RoomManager {
     }
   }
 
-  private open(user: RoomUser, level: Level, isPrivate: boolean): RoomAck {
+  private open(
+    user: RoomUser,
+    level: Level,
+    isPrivate: boolean,
+    memoryMb: MemoryOption = DEFAULT_MEMORY_MB,
+  ): RoomAck {
     const blocked = canOpenRoom(this.limits, this.stats(), isPrivate);
     if (blocked) {
       if (!this.serverQueue.some((q) => q.user.id === user.id)) {
-        this.serverQueue.push({ user, level, isPrivate });
+        this.serverQueue.push({ user, level, isPrivate, memoryMb });
       }
       const status = this.serverQueueStatus(user.id);
       this.events.queue(user.id, status);
       return { ok: true, queue: status };
     }
 
-    const room = new Room(this.newCode(), level, isPrivate, this.minPlayers, user);
+    const room = new Room(
+      this.newCode(),
+      level,
+      isPrivate,
+      this.minPlayers,
+      user,
+      ROOM_MAX_PLAYERS,
+      ROOM_ROUNDS,
+      memoryMb,
+    );
     this.rooms.set(room.code, room);
     this.roomOfUser.set(user.id, room.code);
     this.afterChange(room);
@@ -303,7 +371,12 @@ export class RoomManager {
     this.clearTimer(room.code);
     this.rooms.delete(room.code);
     for (const queued of room.queue) {
-      this.events.queue(queued.id, { position: 1, reason: "room-busy", code: null });
+      this.events.queue(queued.id, {
+        position: 1,
+        reason: "room-busy",
+        code: null,
+        estimatedMinutes: 1,
+      });
     }
     this.drainServerQueue();
   }
@@ -315,8 +388,8 @@ export class RoomManager {
       if (canOpenRoom(this.limits, this.stats(), next.isPrivate)) break;
       this.serverQueue.shift();
       const ack = next.isPrivate
-        ? this.createPrivate(next.user, next.level)
-        : this.quickJoin(next.user, next.level);
+        ? this.createPrivate(next.user, next.level, next.memoryMb)
+        : this.quickJoin(next.user, next.level, next.memoryMb);
       if ("code" in ack) this.events.admitted(next.user.id, ack.code);
     }
     this.notifyServerQueue();
@@ -344,16 +417,39 @@ export class RoomManager {
   }
 
   private roomQueueStatus(room: Room, userId: string): QueueStatus {
+    const position = room.queuePosition(userId) ?? 1;
     return {
-      position: room.queuePosition(userId) ?? 1,
+      position,
       reason: room.isOpen ? "room-full" : "room-busy",
       code: room.code,
+      estimatedMinutes: this.estimateRoomWaitMinutes(room),
     };
   }
 
   private serverQueueStatus(userId: string): QueueStatus {
     const index = this.serverQueue.findIndex((q) => q.user.id === userId);
-    return { position: index + 1, reason: "server-full", code: null };
+    const position = index + 1;
+    return {
+      position,
+      reason: "server-full",
+      code: null,
+      estimatedMinutes: this.estimateServerWaitMinutes(position),
+    };
+  }
+
+  private estimateRoomWaitMinutes(room: Room): number {
+    if (room.isOpen && !room.isFull) return 1;
+    const remainingRounds = Math.max(1, room.totalRounds - room.round);
+    const secPerRound = TIME_LIMIT_SECONDS[room.level] + 5;
+    const totalSeconds = remainingRounds * secPerRound + 15;
+    return Math.max(1, Math.ceil(totalSeconds / 60));
+  }
+
+  private estimateServerWaitMinutes(position: number): number {
+    const active = [...this.rooms.values()];
+    if (active.length === 0) return 1;
+    const soonest = Math.min(...active.map((r) => this.estimateRoomWaitMinutes(r)));
+    return Math.max(1, soonest + Math.floor((position - 1) / 4));
   }
 
   private pickTemplate(room: Room): Template {

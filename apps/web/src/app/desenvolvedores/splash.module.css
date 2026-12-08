@@ -1,0 +1,123 @@
+.loaderScreen,
+.gameScreen {
+  min-height: calc(100vh - 68px);
+  display: grid;
+  place-items: center;
+  padding: var(--space-5) var(--gutter);
+}
+
+.loaderBox,
+.card {
+  width: 100%;
+  max-width: 560px;
+  padding: var(--space-7) var(--space-6);
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  display: grid;
+  gap: var(--space-4);
+  text-align: center;
+  justify-items: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.badge {
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  background: rgba(255, 214, 10, 0.12);
+  border: 1px solid var(--accent);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.loaderTitle {
+  font-size: 28px;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 18px;
+  background: var(--ground);
+  border: 2px solid var(--line-strong);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--suez), var(--ok), var(--accent));
+  transition: width 0.08s linear;
+}
+
+.percent {
+  font-family: var(--font-mono), monospace;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--suez);
+}
+
+.title {
+  font-size: clamp(48px, 9vw, 76px);
+  letter-spacing: 0.04em;
+  background: linear-gradient(135deg, var(--suez), var(--ok), var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.subtitle {
+  color: var(--ink-soft);
+  max-width: 42ch;
+}
+
+.phases {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.phaseOne,
+.phaseTwo,
+.phaseThree {
+  padding: 5px 10px;
+  border-radius: var(--radius);
+}
+
+.phaseOne {
+  background: rgba(168, 85, 247, 0.2);
+  border: 1px solid var(--card-purple);
+  color: #e9d5ff;
+}
+
+.phaseTwo {
+  background: rgba(46, 229, 157, 0.18);
+  border: 1px solid var(--ok);
+  color: var(--ok);
+}
+
+.phaseThree {
+  background: rgba(255, 59, 107, 0.18);
+  border: 1px solid var(--attack);
+  color: #ff9bb3;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.startBtn {
+  font-size: 17px;
+  padding: 0 var(--space-6);
+  min-height: 52px;
+}

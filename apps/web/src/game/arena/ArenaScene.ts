@@ -1,8 +1,24 @@
-import type { RoomPlayer, RoomState } from "@kamba/shared";
+import type { RoomEmoji, RoomPlayer, RoomState } from "@kamba/shared";
 import type * as PhaserType from "phaser";
 import { hex, palette, seatColors } from "./palette";
 
 type Phaser = typeof PhaserType;
+
+const EMOJI_CHAR: Record<RoomEmoji, string> = {
+  laugh: "😂",
+  cool: "😎",
+  cry: "😭",
+  smart: "🤓",
+  angry: "😡",
+};
+
+function formatRam(mb: number): string {
+  if (mb >= 1024) {
+    const gb = mb / 1024;
+    return Number.isInteger(gb) ? `${gb} GB` : `${gb.toFixed(1)} GB`;
+  }
+  return `${mb} MB`;
+}
 
 export interface ArenaLabels {
   emptySeat: string;
@@ -15,6 +31,7 @@ export interface ArenaInput {
   state: RoomState;
   meId: string;
   labels: ArenaLabels;
+  reactions?: Record<string, { emoji: RoomEmoji; at: number }>;
 }
 
 // Built inside a factory because Phaser is imported lazily: the class can
@@ -51,8 +68,14 @@ export function createArenaScene(Phaser: Phaser, fonts: { sans: string; mono: st
       const changed = view !== this.view;
       this.view = view;
       if (changed && previous && input.state.status === "playing") this.roundBanner();
-      this.redraw(changed);
+      const reactKey = Object.entries(input.reactions ?? {})
+        .map(([k, v]) => `${k}:${v.at}`)
+        .join(",");
+      this.redraw(changed || reactKey !== this.lastReactKey);
+      this.lastReactKey = reactKey;
     }
+
+    private lastReactKey = "";
 
     private redraw(full: boolean) {
       if (!this.input_) return;
@@ -134,12 +157,16 @@ export function createArenaScene(Phaser: Phaser, fonts: { sans: string; mono: st
         const name = this.add
           .text(
             x,
-            y + 34,
+            y + 30,
             me ? `${player.handle} (${labels.you})` : player.handle,
-            text(11, palette.inkSoft, true),
+            text(11, palette.ink, true),
           )
           .setOrigin(0.5, 0);
-        this.layer.add([seat, name]);
+        const ram = this.add
+          .text(x, y + 45, `RAM ${formatRam(player.memoryMb)}`, text(10, palette.ok, true))
+          .setOrigin(0.5, 0);
+        this.layer.add([seat, name, ram]);
+        this.drawReactionBubble(player.id, x, y - 34);
         if (player.isHost) {
           this.layer.add(
             this.add.text(x + 18, y - 30, "★", text(14, palette.accent)).setOrigin(0.5),
@@ -172,8 +199,8 @@ export function createArenaScene(Phaser: Phaser, fonts: { sans: string; mono: st
       this.time.addEvent({ delay: 200, loop: true, callback: tick });
     }
 
-    // During a question: a thin strip of players whose avatar lights up when
-    // they answer, without saying whether they got it right.
+    // During a question: all players in the room are visible with their avatar,
+    // RAM bar (1 GB / 2 GB), shield/eliminated status, and emoji reactions.
     private drawStrip(full: boolean) {
       const { state, meId } = this.input_!;
       if (full) {
@@ -181,28 +208,88 @@ export function createArenaScene(Phaser: Phaser, fonts: { sans: string; mono: st
         this.answered.clear();
       }
       const { w, h } = this.size;
-      const gap = Math.min(76, (w - 32) / state.players.length);
-      const startX = w / 2 - (gap * (state.players.length - 1)) / 2;
+      const count = Math.max(1, state.players.length);
+      const cardW = Math.min(180, Math.max(84, (w - 24) / count - 8));
+      const gap = (w - 16) / count;
+      const startX = 8 + gap / 2;
 
       state.players.forEach((player, i) => {
         const x = startX + i * gap;
-        const y = h / 2 - 8;
+        const y = h / 2;
+        const me = player.id === meId;
+        const ramRatio = Math.max(0, Math.min(1, player.memoryMb / Math.max(1, player.maxMemoryMb)));
+        const ramColor =
+          ramRatio > 0.5 ? palette.ok : ramRatio > 0.25 ? palette.accent : palette.err;
+
         if (full) {
-          const seat = this.avatar(player, i, 16, player.id === meId);
-          seat.setPosition(x, y);
+          const card = this.add.rectangle(x, y, cardW, h - 18, palette.surface2, 0.95);
+          card.setStrokeStyle(
+            me ? 2 : 1,
+            player.eliminated ? palette.err : me ? palette.suez : palette.lineStrong,
+          );
+          if (player.eliminated) card.setAlpha(0.5);
+
+          const seat = this.avatar(player, i, 15, me);
+          seat.setPosition(x - cardW / 2 + 24, y - 22);
           seat.setName(`seat:${player.id}`);
-          const score = this.add
-            .text(x, y + 24, String(player.score), text(11, palette.inkSoft, true))
+
+          const shortHandle =
+            player.handle.length > 12 ? `${player.handle.slice(0, 10)}…` : player.handle;
+          const name = this.add
+            .text(x - cardW / 2 + 44, y - 32, shortHandle, text(10, palette.ink, true))
+            .setOrigin(0, 0);
+          const pts = this.add
+            .text(
+              x - cardW / 2 + 44,
+              y - 18,
+              player.shielded ? `🛡 ${player.score} pts` : `${player.score} pts`,
+              text(10, player.shielded ? palette.suez : palette.accent, true),
+            )
+            .setOrigin(0, 0);
+
+          const barW = cardW - 20;
+          const barBg = this.add.rectangle(x, y + 14, barW, 10, palette.ground).setOrigin(0.5);
+          barBg.setStrokeStyle(1, palette.lineStrong);
+          const barFill = this.add
+            .rectangle(x - barW / 2, y + 14, Math.max(2, barW * ramRatio), 10, ramColor)
+            .setOrigin(0, 0.5);
+
+          const ramText = this.add
+            .text(
+              x,
+              y + 28,
+              player.eliminated ? "STACK OVERFLOW" : `RAM ${formatRam(player.memoryMb)}`,
+              text(10, player.eliminated ? palette.err : ramColor, true),
+            )
             .setOrigin(0.5, 0);
-          this.layer.add([seat, score]);
+
+          this.layer.add([card, seat, name, pts, barBg, barFill, ramText]);
+          this.drawReactionBubble(player.id, x + cardW / 2 - 18, y - 36);
         }
+
         if (player.answered && !this.answered.has(player.id)) {
           this.answered.add(player.id);
-          const check = this.add.circle(x + 13, y - 13, 6, palette.suez);
+          const check = this.add.circle(x + cardW / 2 - 12, y - h / 2 + 18, 6, palette.ok);
           check.setScale(0);
           this.layer.add(check);
           this.tweens.add({ targets: check, scale: 1, duration: 250, ease: "Back.easeOut" });
         }
+      });
+    }
+
+    private drawReactionBubble(playerId: string, x: number, y: number) {
+      const reaction = this.input_?.reactions?.[playerId];
+      if (!reaction || Date.now() - reaction.at > 4000) return;
+      const bubble = this.add
+        .text(x, y, EMOJI_CHAR[reaction.emoji], text(20, palette.ink))
+        .setOrigin(0.5)
+        .setDepth(8);
+      this.layer.add(bubble);
+      this.tweens.add({
+        targets: bubble,
+        y: y - 14,
+        duration: 500,
+        ease: "Back.easeOut",
       });
     }
 

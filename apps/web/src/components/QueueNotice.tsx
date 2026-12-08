@@ -13,6 +13,7 @@ export function QueueNotice({ status, onLeave }: { status: QueueStatus; onLeave:
       <p className={controls.eyebrow}>{"// fila"}</p>
       <h1 className={styles.title}>{t.title}</h1>
       <p className={styles.position}>{t.position(status.position)}</p>
+      <p className={styles.eta}>{t.eta(status.estimatedMinutes)}</p>
       <p className={styles.reason}>{t.reasons[status.reason]}</p>
       <div className={styles.bar} aria-hidden="true">
         <span />

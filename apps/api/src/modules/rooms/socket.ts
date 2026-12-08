@@ -30,6 +30,7 @@ export async function roomSockets(app: FastifyInstance) {
         io.to(userChannel(userId)).emit("room:state", room.snapshotFor(userId, Date.now())),
       queue: (userId, status) => io.to(userChannel(userId)).emit("queue:update", status),
       admitted: (userId, code) => io.to(userChannel(userId)).emit("queue:admitted", { code }),
+      reaction: (userId, payload) => io.to(userChannel(userId)).emit("room:reaction", payload),
     },
   );
 
@@ -63,10 +64,11 @@ export async function roomSockets(app: FastifyInstance) {
       socket.on(event as string, listener as (...args: unknown[]) => void);
     }
 
-    on("room:quick-join", ({ level }) => manager.quickJoin(user, level));
-    on("room:create", ({ level }) => manager.createPrivate(user, level));
+    on("room:quick-join", ({ level, memoryMb }) => manager.quickJoin(user, level, memoryMb));
+    on("room:create", ({ level, memoryMb }) => manager.createPrivate(user, level, memoryMb));
     on("room:join", ({ code }) => manager.join(user, code));
     on("room:start", () => manager.start(user.id));
+    on("room:react", ({ emoji }) => manager.react(user.id, emoji));
     on("room:leave", () => {
       manager.leave(user.id);
       return { ok: true, code: "" };
@@ -86,6 +88,7 @@ export async function roomSockets(app: FastifyInstance) {
   });
 
   app.get("/online/stats", async () => manager.stats());
+  app.get("/online/rooms", async () => manager.listPublicRooms());
 
   app.addHook("onClose", async () => {
     manager.closeAll();

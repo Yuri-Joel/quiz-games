@@ -66,8 +66,8 @@ export const messages = {
     intro:
       "Kamba é um jogo de JavaScript a contra-relógio, feito em Luanda pela Suez Inovações. " +
       "Perguntas curtas, 10 a 25 segundos para responder: não dá tempo de perguntar a uma IA.",
-    playCta: "Iniciar jogo →",
-    arcadeCta: "▶ Treinar no Arcade",
+    playCta: "Jogar Online →",
+    arcadeCta: "Ver Salas Disponíveis",
     ticker: [
       "closures",
       "event loop",
@@ -92,9 +92,9 @@ export const messages = {
     modesTitle: "Escolhe como queres jogar.",
     modes: [
       {
-        hash: "a1f9c3e",
-        name: "Arcade",
-        text: "Sem relógio e com explicação depois de cada resposta. Para aprender por tema.",
+        hash: "c3e8f17",
+        name: "Fase 1 · Cartas (Ataque & Defesa)",
+        text: "Salas de 4 a 8 devs com 1 GB ou 2 GB de memória RAM. 6 rondas de cartas: acertas para atacar a memória dos outros.",
         available: true,
       },
       {
@@ -104,21 +104,15 @@ export const messages = {
         available: true,
       },
       {
-        hash: "c3e8f17",
-        name: "Modo online",
-        text: "Salas de 4 a 8 devs, públicas ou privadas. Convidas os amigos com um código.",
-        available: true,
-      },
-      {
         hash: "d40b9e2",
-        name: "Contra o PC",
-        text: "Bots com nível e personalidade.",
+        name: "Fase 2 · Golo (Campo 2D)",
+        text: "Completa o código da jogada para desviar da defesa e marcar golo.",
         available: false,
       },
       {
         hash: "e5a1c6d",
-        name: "Pair Programming",
-        text: "Dois devs contra um boss, cada um só vê metade do código.",
+        name: "Fase 3 & Pair Programming",
+        text: "Tower defense de cibersegurança no servidor e modo cooperativo com amigos contra um boss.",
         available: false,
       },
     ],
@@ -150,10 +144,9 @@ export const messages = {
     options: [
       {
         href: "/online",
-        name: "Modo online",
-        text: "Salas de 4 a 8 devs, a contar para o ranking.",
+        name: "Salas Online (Ataque & Defesa)",
+        text: "Vê as salas disponíveis, escolhe 1 GB ou 2 GB de RAM e entra no duelo de 6 cartas.",
       },
-      { href: "/arcade", name: "Arcade", text: "Sem relógio, com explicação." },
       { href: "/diario", name: "Desafio do dia", text: "Uma pergunta, uma tentativa." },
     ],
     errors: {
@@ -163,14 +156,22 @@ export const messages = {
   },
 
   online: {
-    title: "Modo online",
+    title: "Arena Online · Ataque & Defesa",
     intro:
-      "Entra numa sala pública para jogar com quem estiver online, ou cria uma sala privada e convida os teus amigos.",
+      "Escolhe uma sala disponível para entrar já, ou cria uma sala privada com 1 GB ou 2 GB de memória para jogar com amigos.",
     level: "Nível da sala",
+    memory: "Memória inicial (RAM)",
+    memoryLabel: (mb: number) => (mb >= 1024 ? `${mb / 1024} GB` : `${mb} MB`),
+    roomsTitle: "Salas disponíveis agora",
+    roomsEmpty: "Nenhuma sala aberta neste momento. Podes criar uma ou entrar na fila automática.",
+    roomJoin: "Entrar na sala →",
+    roomQueue: "Entrar na fila",
+    roomOpen: "Aberta",
+    roomPlaying: "Em jogo",
     quickJoin: "Entrar numa sala pública →",
-    quickJoinHint: "Começa sozinha quando houver 4 devs.",
+    quickJoinHint: "Começa com 4 devs · 6 rondas de cartas (Ataque & Defesa).",
     createPrivate: "Criar sala privada",
-    createPrivateHint: "Recebes um código para partilhar. Tu decides quando começa.",
+    createPrivateHint: "Recebes um código para convidar amigos. Tu decides quando começa.",
     joinWithCode: "Entrar com código",
     codePlaceholder: "ABC234",
     join: "Entrar",
@@ -187,11 +188,15 @@ export const messages = {
   },
 
   queue: {
-    title: "Estás na fila",
+    title: "Estás na fila de espera",
     position: (n: number) => `${n}.º na fila`,
+    eta: (minutes: number) =>
+      minutes === 1
+        ? "Tempo estimado para entrar na sala: ~1 minuto"
+        : `Tempo estimado para entrar na sala: ~${minutes} minutos`,
     reasons: {
       "server-full":
-        "O servidor está na capacidade máxima de salas. Entras assim que uma sala fechar.",
+        "Todas as salas estão ocupadas. Entras automaticamente assim que abrir uma vaga.",
       "room-full": "A sala está cheia. Entras assim que alguém sair.",
       "room-busy": "Está uma partida a decorrer. Entras quando ela acabar.",
     },
@@ -202,6 +207,18 @@ export const messages = {
     code: "Código da sala",
     publicRoom: "Sala pública",
     privateRoom: "Sala privada",
+    leader: "Em frente",
+    last: "Em último",
+    eliminated: "Stack Overflow",
+    shield: "Escudo",
+    reactLabel: "Reagir na sala",
+    emojis: {
+      laugh: { icon: "😂", label: "Riso" },
+      cool: { icon: "😎", label: "Óculos" },
+      cry: { icon: "😭", label: "Choro" },
+      smart: { icon: "🤓", label: "Inteligente" },
+      angry: { icon: "😡", label: "Com raiva" },
+    },
     waiting: (have: number, need: number) =>
       have >= need ? "Já há devs suficientes." : `A aguardar outros devs (${have}/${need})`,
     emptySeat: "à espera de um dev",
@@ -215,8 +232,8 @@ export const messages = {
     shareWhatsApp: "Enviar por WhatsApp",
     start: "Começar partida →",
     starting: "A partida vai começar. Prepara-te.",
-    round: (n: number, total: number) => `Ronda ${n} de ${total}`,
-    nextRound: "A próxima ronda está a chegar",
+    round: (n: number, total: number) => `Carta ${n} de ${total}`,
+    nextRound: "A próxima carta está a chegar",
     finished: "Fim da partida",
     rematch: "Fica na sala para jogar outra vez. A próxima partida abre daqui a pouco.",
     leave: "Sair da sala",

@@ -1,5 +1,13 @@
 import { z } from "zod";
-import { ROOM_CODE_LENGTH, cardIdSchema, matchPhaseSchema, roomStateSchema } from "./game-state";
+import {
+  ROOM_CODE_LENGTH,
+  cardIdSchema,
+  matchPhaseSchema,
+  memoryOptionSchema,
+  publicRoomSummarySchema,
+  roomEmojiSchema,
+  roomStateSchema,
+} from "./game-state";
 import { levelSchema } from "./levels";
 import { answerValueSchema } from "./questions";
 
@@ -13,12 +21,13 @@ export const roomCodeSchema = z
   .refine((code) => [...code].every((c) => ROOM_CODE_ALPHABET.includes(c)));
 
 export const clientEventSchemas = {
-  "room:quick-join": z.object({ level: levelSchema }),
-  "room:create": z.object({ level: levelSchema }),
+  "room:quick-join": z.object({ level: levelSchema, memoryMb: memoryOptionSchema.optional() }),
+  "room:create": z.object({ level: levelSchema, memoryMb: memoryOptionSchema.optional() }),
   "room:join": z.object({ code: roomCodeSchema }),
   "room:leave": z.object({}),
   "queue:leave": z.object({}),
   "room:start": z.object({}),
+  "room:react": z.object({ emoji: roomEmojiSchema }),
   "answer:submit": z.object({
     variantId: z.string(),
     value: answerValueSchema,
@@ -38,6 +47,7 @@ export const queueStatusSchema = z.object({
   position: z.number().int().min(1),
   reason: queueReasonSchema,
   code: z.string().nullable(),
+  estimatedMinutes: z.number().int().min(1),
 });
 export type QueueStatus = z.infer<typeof queueStatusSchema>;
 
@@ -55,6 +65,13 @@ export const serverEventSchemas = {
   // the player is let in.
   "queue:update": queueStatusSchema,
   "queue:admitted": z.object({ code: z.string() }),
+  "room:reaction": z.object({
+    playerId: z.string(),
+    handle: z.string(),
+    emoji: roomEmojiSchema,
+    at: z.number().int(),
+  }),
+  "rooms:list": z.array(publicRoomSummarySchema),
   // Reserved for the next phases of an online match.
   "phase:transition": z.object({ to: matchPhaseSchema, startsAt: z.number().int() }),
   "card:played": z.object({

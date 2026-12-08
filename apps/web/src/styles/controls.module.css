@@ -12,32 +12,44 @@
 }
 
 .primary {
-  background: var(--suez);
+  background: linear-gradient(135deg, var(--suez), var(--ok));
   color: var(--on-suez);
   border: 0;
+  font-weight: 800;
+  box-shadow: 0 4px 0 #008bb0;
+  transition: transform 0.1s ease, filter 0.15s ease;
 }
 
 .primary:hover {
-  background: #6aacff;
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #008bb0;
 }
 
 .primary:disabled {
   background: var(--line);
   color: var(--ink-faint);
+  box-shadow: none;
   cursor: not-allowed;
 }
 
 .secondary {
-  background: transparent;
+  background: var(--surface);
   color: var(--ink);
-  border: 1px solid var(--line-strong);
+  border: 2px solid var(--line-strong);
   font-family: var(--font-mono), monospace;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 14px;
+  transition: border-color 0.15s ease, transform 0.1s ease;
 }
 
 .secondary:hover {
   border-color: var(--suez);
+  transform: translateY(-1px);
 }
 
 .secondary:disabled {

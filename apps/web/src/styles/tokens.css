@@ -1,32 +1,35 @@
-/* Same palette and type as suezacademy.ao, so the game reads as part of the
-   Suez family. */
+/* Vibrant 2D Arcade Attack & Defense palette */
 :root {
-  --ground: #050a14;
-  --surface: #0a1424;
-  --surface-2: #0f1d33;
-  --navy: #0f2a4a;
-  --line: #172540;
-  --line-strong: #2a3d5e;
+  --ground: #0c091d;
+  --surface: #171232;
+  --surface-2: #221b48;
+  --navy: #2b1f5c;
+  --line: #34286b;
+  --line-strong: #5442a8;
 
-  --ink: #e8eef6;
-  --ink-soft: #93a3b8;
-  --ink-faint: #5c6b82;
+  --ink: #ffffff;
+  --ink-soft: #c5bce8;
+  --ink-faint: #8478b5;
 
-  --suez: #4d9bff;
-  --suez-deep: #2f7de8;
-  --on-suez: #04101f;
+  --suez: #00e5ff;
+  --suez-deep: #00a8e8;
+  --on-suez: #070514;
 
-  --accent: #ffd866;
-  --ok: #7ee7a8;
-  --err: #ff6b5e;
+  --accent: #ffd60a;
+  --ok: #2ee59d;
+  --err: #ff3b6b;
+  --attack: #ff4d6d;
+  --defense: #00e5ff;
+  --card-purple: #a855f7;
+  --orange: #ff8c1a;
 
-  --syntax-keyword: #c792ea;
-  --syntax-function: #82aaff;
-  --syntax-string: #7ee7a8;
-  --syntax-number: #ffb86b;
+  --syntax-keyword: #ff79c6;
+  --syntax-function: #00e5ff;
+  --syntax-string: #2ee59d;
+  --syntax-number: #ffd60a;
 
-  --radius: 4px;
-  --radius-md: 6px;
+  --radius: 8px;
+  --radius-md: 12px;
 
   --space-1: 4px;
   --space-2: 8px;

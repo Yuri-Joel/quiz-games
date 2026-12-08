@@ -1,16 +1,23 @@
 import { isCorrect, type AnswerKey, type TemplateType } from "@kamba/questions";
 import {
+  DEFAULT_MEMORY_MB,
   ROOM_MAX_PLAYERS,
   ROOM_ROUNDS,
   maskEmail,
   type AnswerValue,
   type Level,
+  type MemoryOption,
   type PublicQuestion,
   type Reveal,
   type RoomState,
   type RoomStatus,
 } from "@kamba/shared";
 import { applyTabPenalty, isLate, timedPoints } from "../../scoring/points";
+
+const ATTACK_DAMAGE_MB = 128;
+const FAST_ATTACK_DAMAGE_MB = 256;
+const MISS_DAMAGE_MB = 256;
+const FAST_ANSWER_MS = 6000;
 
 export interface RoomUser {
   id: string;
@@ -25,6 +32,11 @@ export interface RoundQuestion {
 
 interface Player extends RoomUser {
   score: number;
+  memoryMb: number;
+  maxMemoryMb: number;
+  shielded: boolean;
+  eliminated: boolean;
+  lastDamage: number;
   connected: boolean;
   current: RoundQuestion | null;
   reveal: (Reveal & { points: number }) | null;
@@ -58,6 +70,7 @@ export class Room {
     host: RoomUser,
     readonly maxPlayers = ROOM_MAX_PLAYERS,
     readonly totalRounds = ROOM_ROUNDS,
+    readonly memoryMb: MemoryOption = DEFAULT_MEMORY_MB,
   ) {
     this.hostId = host.id;
     this.add(host);
@@ -145,8 +158,9 @@ export class Room {
     this.roundStartedAt = now;
     this.deadline = now + limitMs;
     for (const player of this.players.values()) {
-      player.current = questions.get(player.id) ?? null;
+      player.current = player.eliminated ? null : (questions.get(player.id) ?? null);
       player.reveal = null;
+      player.lastDamage = 0;
     }
   }
 
@@ -158,7 +172,9 @@ export class Room {
     now: number,
   ): ScoredAnswer | null {
     const player = this.players.get(userId);
-    if (this.status !== "playing" || !player?.current || player.reveal) return null;
+    if (this.status !== "playing" || !player?.current || player.reveal || player.eliminated) {
+      return null;
+    }
     if (player.current.question.variantId !== variantId) return null;
 
     const limitMs = (this.deadline ?? now) - this.roundStartedAt;
@@ -168,6 +184,19 @@ export class Room {
     const points = applyTabPenalty(timedPoints({ correct, elapsedMs, limitMs }), tabHiddenCount);
 
     player.score += points;
+    if (correct) {
+      const dmg = elapsedMs <= FAST_ANSWER_MS ? FAST_ATTACK_DAMAGE_MB : ATTACK_DAMAGE_MB;
+      const target = this.pickAttackTarget(player.id);
+      if (target) this.applyDamage(target, dmg);
+      if (player.memoryMb >= player.maxMemoryMb) {
+        player.shielded = true;
+      } else {
+        player.memoryMb = Math.min(player.maxMemoryMb, player.memoryMb + ATTACK_DAMAGE_MB);
+      }
+    } else {
+      this.applyDamage(player, MISS_DAMAGE_MB);
+    }
+
     player.reveal = {
       correct,
       points,
@@ -179,7 +208,7 @@ export class Room {
 
   everyoneAnswered(): boolean {
     return [...this.players.values()]
-      .filter((p) => p.connected && p.current)
+      .filter((p) => p.connected && p.current && !p.eliminated)
       .every((p) => p.reveal !== null);
   }
 
@@ -188,6 +217,7 @@ export class Room {
     this.deadline = null;
     for (const player of this.players.values()) {
       if (player.current && !player.reveal) {
+        if (!player.eliminated) this.applyDamage(player, MISS_DAMAGE_MB);
         const { answer, explanation } = player.current.key;
         player.reveal = { correct: false, points: 0, answer, explanation };
       }
@@ -204,7 +234,11 @@ export class Room {
   }
 
   standings(): Player[] {
-    return [...this.players.values()].sort((a, b) => b.score - a.score);
+    return [...this.players.values()].sort((a, b) => {
+      if (a.eliminated !== b.eliminated) return a.eliminated ? 1 : -1;
+      if (b.score !== a.score) return b.score - a.score;
+      return b.memoryMb - a.memoryMb;
+    });
   }
 
   // After the results screen the room opens again for a rematch. Players who
@@ -215,6 +249,11 @@ export class Room {
     }
     for (const player of this.players.values()) {
       player.score = 0;
+      player.memoryMb = this.memoryMb;
+      player.maxMemoryMb = this.memoryMb;
+      player.shielded = false;
+      player.eliminated = false;
+      player.lastDamage = 0;
       player.current = null;
       player.reveal = null;
     }
@@ -234,6 +273,8 @@ export class Room {
       code: this.code,
       isPrivate: this.isPrivate,
       level: this.level,
+      phase: "cards",
+      memoryMb: this.memoryMb,
       status: this.status,
       minPlayers: this.minPlayers,
       maxPlayers: this.maxPlayers,
@@ -241,6 +282,11 @@ export class Room {
         id: p.id,
         handle: maskEmail(p.email),
         score: p.score,
+        memoryMb: p.memoryMb,
+        maxMemoryMb: p.maxMemoryMb,
+        shielded: p.shielded,
+        eliminated: p.eliminated,
+        lastDamage: p.lastDamage,
         connected: p.connected,
         answered: p.reveal !== null,
         isHost: p.id === this.hostId,
@@ -259,10 +305,35 @@ export class Room {
     this.players.set(user.id, {
       ...user,
       score: 0,
+      memoryMb: this.memoryMb,
+      maxMemoryMb: this.memoryMb,
+      shielded: false,
+      eliminated: false,
+      lastDamage: 0,
       connected: true,
       current: null,
       reveal: null,
     });
+  }
+
+  private pickAttackTarget(attackerId: string): Player | null {
+    const opponents = [...this.players.values()].filter(
+      (p) => p.id !== attackerId && p.connected && !p.eliminated,
+    );
+    if (opponents.length === 0) return null;
+    opponents.sort((a, b) => b.memoryMb - a.memoryMb || b.score - a.score);
+    return opponents[0]!;
+  }
+
+  private applyDamage(target: Player, amount: number): void {
+    if (target.eliminated) return;
+    if (target.shielded) {
+      target.shielded = false;
+      return;
+    }
+    target.memoryMb = Math.max(0, target.memoryMb - amount);
+    target.lastDamage += amount;
+    if (target.memoryMb === 0) target.eliminated = true;
   }
 
   private pickNewHost(): void {

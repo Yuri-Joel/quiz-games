@@ -1,23 +1,25 @@
 // Mirrors styles/tokens.css for Phaser, which needs numbers.
 export const palette = {
-  ground: 0x050a14,
-  surface: 0x0a1424,
-  surface2: 0x0f1d33,
-  navy: 0x0f2a4a,
-  line: 0x172540,
-  lineStrong: 0x2a3d5e,
-  ink: 0xe8eef6,
-  inkSoft: 0x93a3b8,
-  inkFaint: 0x5c6b82,
-  suez: 0x4d9bff,
-  accent: 0xffd866,
-  ok: 0x7ee7a8,
-  err: 0xff6b5e,
+  ground: 0x0c091d,
+  surface: 0x171232,
+  surface2: 0x221b48,
+  navy: 0x2b1f5c,
+  line: 0x34286b,
+  lineStrong: 0x5442a8,
+  ink: 0xffffff,
+  inkSoft: 0xc5bce8,
+  inkFaint: 0x8478b5,
+  suez: 0x00e5ff,
+  accent: 0xffd60a,
+  ok: 0x2ee59d,
+  err: 0xff3b6b,
+  purple: 0xa855f7,
+  orange: 0xff8c1a,
 };
 
-// One colour per seat, taken from the syntax theme so the table looks like code.
+// Vibrant arcade colours per seat so every player stands out on the arena.
 export const seatColors = [
-  0x4d9bff, 0xc792ea, 0x7ee7a8, 0xffb86b, 0x82aaff, 0xffd866, 0xff6b5e, 0x93a3b8,
+  0x00e5ff, 0xff3b6b, 0x2ee59d, 0xffd60a, 0xa855f7, 0xff8c1a, 0xff79c6, 0x38bdf8,
 ];
 
 export const hex = (color: number) => `#${color.toString(16).padStart(6, "0")}`;

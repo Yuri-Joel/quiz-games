@@ -15,6 +15,17 @@
   color: var(--accent);
 }
 
+.eta {
+  font-family: var(--font-mono), monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ok);
+  background: var(--surface);
+  border: 1px solid var(--ok);
+  padding: 6px 12px;
+  border-radius: var(--radius);
+}
+
 .reason {
   color: var(--ink-soft);
 }

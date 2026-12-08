@@ -6,6 +6,7 @@ import type {
   LeaderboardEntry,
   Level,
   PublicQuestion,
+  PublicRoomSummary,
   Reveal,
   Topic,
   Track,
@@ -53,6 +54,7 @@ export const api = {
     request<{ rooms: number; privateRooms: number; players: number; queued: number }>(
       "/online/stats",
     ),
+  onlineRooms: () => request<PublicRoomSummary[]>("/online/rooms"),
 
   tracks: () => request<Track[]>("/arcade/tracks"),
   arcadeQuestion: (body: { topic: Topic; level?: Level; previousTemplateId?: string }) =>

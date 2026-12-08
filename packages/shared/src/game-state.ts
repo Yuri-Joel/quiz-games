@@ -16,9 +16,17 @@ export const ROOM_MIN_PLAYERS = 4;
 export const ROOM_MAX_PLAYERS = 8;
 export const ROOM_CODE_LENGTH = 6;
 export const ROOM_ROUNDS = 6;
-export const STARTING_MEMORY_MB = 8;
+export const MEMORY_OPTIONS_MB = [1024, 2048] as const;
+export const memoryOptionSchema = z.union([z.literal(1024), z.literal(2048)]);
+export type MemoryOption = z.infer<typeof memoryOptionSchema>;
+export const DEFAULT_MEMORY_MB: MemoryOption = 2048;
+export const STARTING_MEMORY_MB = DEFAULT_MEMORY_MB;
 export const HAND_SIZE = 5;
 export const PHASE_TRANSITION_MS = 3000;
+
+export const ROOM_EMOJIS = ["laugh", "cool", "cry", "smart", "angry"] as const;
+export const roomEmojiSchema = z.enum(ROOM_EMOJIS);
+export type RoomEmoji = z.infer<typeof roomEmojiSchema>;
 
 export const CARD_IDS = [
   "try-catch",
@@ -40,6 +48,11 @@ export const roomPlayerSchema = z.object({
   id: z.string(),
   handle: z.string(),
   score: z.number().int(),
+  memoryMb: z.number().int(),
+  maxMemoryMb: z.number().int(),
+  shielded: z.boolean(),
+  eliminated: z.boolean(),
+  lastDamage: z.number().int(),
   connected: z.boolean(),
   answered: z.boolean(),
   isHost: z.boolean(),
@@ -52,6 +65,8 @@ export const roomStateSchema = z.object({
   code: z.string(),
   isPrivate: z.boolean(),
   level: levelSchema,
+  phase: matchPhaseSchema,
+  memoryMb: z.number().int(),
   status: roomStatusSchema,
   minPlayers: z.number().int(),
   maxPlayers: z.number().int(),
@@ -65,3 +80,16 @@ export const roomStateSchema = z.object({
   reveal: revealSchema.extend({ points: z.number().int() }).nullable(),
 });
 export type RoomState = z.infer<typeof roomStateSchema>;
+
+export const publicRoomSummarySchema = z.object({
+  code: z.string(),
+  level: levelSchema,
+  status: roomStatusSchema,
+  memoryMb: z.number().int(),
+  playersCount: z.number().int(),
+  maxPlayers: z.number().int(),
+  round: z.number().int(),
+  totalRounds: z.number().int(),
+  estimatedWaitMinutes: z.number().int().min(1),
+});
+export type PublicRoomSummary = z.infer<typeof publicRoomSummarySchema>;

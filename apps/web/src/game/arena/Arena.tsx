@@ -1,6 +1,6 @@
 "use client";
 
-import type { RoomState } from "@kamba/shared";
+import type { RoomEmoji, RoomState } from "@kamba/shared";
 import { useEffect, useRef, useState } from "react";
 import type * as PhaserType from "phaser";
 import { messages } from "@/messages/pt-AO";
@@ -10,6 +10,7 @@ import styles from "./arena.module.css";
 interface ArenaProps {
   state: RoomState;
   meId: string;
+  reactions?: Record<string, { emoji: RoomEmoji; at: number }>;
 }
 
 interface SceneHandle {
@@ -29,16 +30,16 @@ function cssFont(variable: string, fallback: string) {
 
 // Phaser is only downloaded on the room page, so the rest of the site stays
 // light on mobile data.
-export function Arena({ state, meId }: ArenaProps) {
+export function Arena({ state, meId, reactions = {} }: ArenaProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<SceneHandle | null>(null);
-  const latest = useRef<ArenaInput>({ state, meId, labels });
+  const latest = useRef<ArenaInput>({ state, meId, labels, reactions });
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    latest.current = { state, meId, labels };
+    latest.current = { state, meId, labels, reactions };
     sceneRef.current?.setInput(latest.current);
-  }, [state, meId]);
+  }, [state, meId, reactions]);
 
   useEffect(() => {
     const host = hostRef.current;
