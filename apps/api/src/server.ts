@@ -8,6 +8,7 @@ import { HttpError } from "./lib/http-error";
 import { arcadeRoutes } from "./modules/arcade/routes";
 import { authRoutes } from "./modules/auth/routes";
 import { dailyRoutes } from "./modules/daily/routes";
+import { roomSockets } from "./modules/rooms/socket";
 import { syncTemplates } from "./modules/questions/service";
 import { dbPlugin } from "./plugins/db";
 import { sessionPlugin } from "./plugins/session";
@@ -42,7 +43,7 @@ export async function buildServer(env: Env) {
   });
 
   await app.register(cors, { origin: env.WEB_URL, credentials: true });
-  await app.register(cookie, { secret: env.COOKIE_SECRET });
+  await app.register(cookie);
   await app.register(rateLimit, { max: 120, timeWindow: "1 minute" });
   await app.register(dbPlugin);
   await app.register(sessionPlugin);
@@ -53,6 +54,7 @@ export async function buildServer(env: Env) {
   await app.register(authRoutes);
   await app.register(arcadeRoutes);
   await app.register(dailyRoutes);
+  await app.register(roomSockets);
 
   return app;
 }
