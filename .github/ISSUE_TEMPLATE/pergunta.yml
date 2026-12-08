@@ -1,0 +1,16 @@
+name: Pergunta errada ou ideia de pergunta
+description: Uma pergunta do jogo tem a resposta errada, ou tens uma ideia para uma nova
+labels: [perguntas]
+body:
+  - type: input
+    id: template
+    attributes:
+      label: Id do modelo (se for uma pergunta existente)
+      placeholder: closure-counter
+  - type: textarea
+    id: details
+    attributes:
+      label: Detalhes
+      description: Cola o código que apareceu e explica o que está errado, ou descreve a ideia.
+    validations:
+      required: true

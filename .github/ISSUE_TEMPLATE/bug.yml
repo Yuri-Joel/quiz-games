@@ -1,0 +1,23 @@
+name: Bug
+description: Algo no jogo ou na API não funciona como devia
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu
+      description: O que fizeste, o que esperavas e o que viste.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. Abrir /arcade
+        2. ...
+  - type: input
+    id: device
+    attributes:
+      label: Dispositivo e browser
+      placeholder: Android 12, Chrome 131
